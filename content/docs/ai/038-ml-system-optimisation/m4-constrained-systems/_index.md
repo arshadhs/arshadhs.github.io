@@ -34,13 +34,13 @@ Module coverage:
 
 | Chapter | Topic | Availability |
 |---:|---|---|
-| 12 | [Model Compression Foundations]({{< relref "120-model-compression-foundations.md" >}}) | Introductory definitions |
+| 12 | [Model Compression Foundations]({{< relref "120-model-compression-foundations.md" >}}) | Factorisation, clustering, distillation and deployment calculations |
 | 13 | [Quantisation and Edge Intelligence]({{< relref "130-quantisation-and-edge-intelligence.md" >}}) | Introductory definitions |
-| 14 | [Pruning and Deep Compression]({{< relref "140-pruning-and-deep-compression.md" >}}) | Introductory definitions |
+| 14 | [Pruning and Deep Compression]({{< relref "140-pruning-and-deep-compression.md" >}}) | Pruning methods, a worked CSR example and hardware support |
 | 15 | [Optimisation Landscape and Small Language Models]({{< relref "150-optimisation-landscape-and-small-language-models.md" >}}) | Introductory definitions |
-| 16 | [Energy-Constrained ML]({{< relref "160-energy-constrained-ml.md" >}}) | Introductory definitions |
+| 16 | [Energy-Constrained ML]({{< relref "160-energy-constrained-ml.md" >}}) | Energy per inference, memory traffic and performance trade-offs |
 
-These short overviews introduce the terminology and provide reading links. They will be expanded as detailed source material becomes available.
+Start with compression foundations for the core methods and worked examples. Use the pruning and energy pages for storage and inference budgets. Quantisation and the optimisation landscape provide introductory overviews.
 
 ## Topic Outline
 

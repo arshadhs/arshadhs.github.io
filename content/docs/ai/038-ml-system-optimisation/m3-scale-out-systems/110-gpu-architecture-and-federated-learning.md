@@ -30,6 +30,8 @@ This introductory overview connects parallel execution within a GPU with collabo
 - **Matrix addition:** adds matching elements independently, making it easy to divide across threads. Its performance is often limited by memory traffic.
 - **Multithreaded matrix multiplication:** distributes output elements or tiles across threads; reusing input tiles in fast memory reduces repeated device-memory reads.
 
+For a detailed CNN workload, continue to [Parallel and Distributed Convolution]({{< relref "115-parallel-and-distributed-convolution.md" >}}). It shows how an image can be split across workers while preserving convolution results at the boundaries.
+
 ## 3. Federated Learning ☆
 
 - **Federated learning:** trains a shared model through participants that retain their raw training data locally and exchange model updates instead.

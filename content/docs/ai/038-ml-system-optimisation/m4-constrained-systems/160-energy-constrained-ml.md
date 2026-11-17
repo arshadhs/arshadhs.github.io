@@ -12,7 +12,7 @@ menu:
 
 # Energy-Constrained ML
 
-Energy-constrained ML aims to produce useful predictions within a device's power, battery, memory, and timing limits. This introductory overview covers:
+Energy-constrained ML aims to produce useful predictions within a device's power, battery, memory, and timing limits. This page covers:
 
 - Adapting algorithms to energy and resource constraints
 - Accuracy, model size, throughput, and response time
@@ -42,6 +42,33 @@ Energy-constrained ML aims to produce useful predictions within a device's power
 - **End-to-end measurement:** include the relevant sensor, memory, communication, and idle costs, rather than measuring only the model's arithmetic.
 
 **Small example:** 2 W for 0.1 s uses **0.2 J**; 0.5 W for 0.8 s uses **0.4 J**. The lower-power option uses more energy per prediction in this comparison.
+
+## 4. Estimate Where the Energy Goes ☆
+
+<!-- Sources: 14_MLSO_Session_14.pptx, slides 27–32, especially slide 28; 15 November 2026 VTTs: Madhusudhanan ~01:39 and Ghosh ~01:21. Worked totals below use the slide's historical per-operation estimates. -->
+
+An inference moves data through several memory levels. Estimate compute and memory energy separately. If memory accesses are counted by level, use the energy per access for that level:
+
+{{% colour "green" %}}
+{{< katex display=true >}}
+E_{\mathrm{inference}}\approx N_{\mathrm{op}}e_{\mathrm{op}}+
+\sum_\ell N_{\mathrm{access},\ell}e_{\mathrm{access},\ell}
+{{< /katex >}}
+{{% /colour %}}
+
+The terms are counts times joules per event. This model is useful for identifying a dominant cost; it does not include idle power, sensor or radio energy, or runtime overhead unless those are measured separately.
+
+The historical 45 nm figures used in the example are 3.7 pJ per 32-bit floating-point multiply, 5 pJ per 32-bit SRAM read and 640 pJ per 32-bit DRAM read. One such DRAM read costs about **173 times** one multiply in this comparison. These numbers describe a particular technology and access size; they are not specifications for every device.
+
+| Illustrative workload | Compute energy | Read energy | Total |
+|---|---:|---:|---:|
+| 1 million multiplies and 100,000 DRAM reads | 3.7 μJ | 64 μJ | 67.7 μJ |
+| Same multiplies and 100,000 SRAM reads | 3.7 μJ | 0.5 μJ | 4.2 μJ |
+
+The second row assumes all counted reads can be served from SRAM and excludes the cost of filling it. In practice, locality and tiling can reuse inputs, and smaller weights may fit in faster memory. Pruning can reduce arithmetic if kernels exploit the resulting structure. Check both effects on the actual device because decoding, staging data, and other work can offset the savings.
+
+A deployment can compare measured energy per inference with accuracy, peak RAM, and end-to-end latency. For example, a model that fits within a flash budget may still fail its RAM budget because of live activations. See [Model Compression Foundations]({{< relref "120-model-compression-foundations.md" >}}) for an 8 MB memory-budget example.
+
 
 ## References and Further Reading
 
