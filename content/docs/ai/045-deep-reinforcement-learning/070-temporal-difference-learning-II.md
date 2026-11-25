@@ -228,7 +228,7 @@ There is no universally best value of {{< katex >}} n {{< /katex >}}. It depends
 
 Choosing one fixed value of {{< katex >}} n {{< /katex >}} can be restrictive. TD(λ) combines one-step, two-step, three-step and longer returns using geometrically decreasing weights.
 
-For a continuing formulation, the λ-return is:
+For a continuing formulation with {{< katex >}}0\leq\lambda<1{{< /katex >}}, the λ-return is:
 
 {{% colour "blue" %}}
 {{< katex display=true >}}
@@ -259,7 +259,18 @@ G_t^{\lambda}-V(S_t)
 
 - {{< katex >}} \lambda=0 {{< /katex >}} gives the one-step TD target.
 - Intermediate values blend short and long returns.
-- {{< katex >}} \lambda \rightarrow 1 {{< /katex >}} gives increasing weight to longer returns and approaches Monte Carlo learning in episodic tasks.
+- At {{< katex >}}\lambda=1{{< /katex >}} in an episodic task, the forward-view target is exactly the full Monte Carlo return.
+
+For an episode ending at time {{< katex >}}T{{< /katex >}}, the weight left over after the shorter returns goes to the full observed return {{< katex >}}G_t{{< /katex >}}:
+
+{{% colour "blue" %}}
+{{< katex display=true >}}
+G_t^\lambda=(1-\lambda)\sum_{n=1}^{T-t-1}\lambda^{n-1}G_{t:t+n}
++\lambda^{T-t-1}G_t
+{{< /katex >}}
+{{% /colour %}}
+
+With updates after termination and {{< katex >}}\lambda=1{{< /katex >}}, every occurrence of a state supplies its own full return. These are **every-visit Monte Carlo targets**, not first-visit targets.
 
 {{% hint info %}}
 The discount factor {{< katex >}} \gamma {{< /katex >}} controls the importance of rewards over time. The trace-decay parameter {{< katex >}} \lambda {{< /katex >}} controls how strongly learning credit is carried backwards across recently visited states.

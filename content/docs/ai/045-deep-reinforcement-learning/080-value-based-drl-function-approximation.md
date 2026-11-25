@@ -402,7 +402,13 @@ For example, a control problem may require very fine resolution for velocity but
 
 ### Other Feature Constructions
 
-Radial basis functions, Fourier bases and polynomial features provide other fixed representations. Their shared limitation is that feature design may require domain knowledge. Deep neural networks reduce this dependence by learning representations jointly with the value estimate.
+| Representation | What it captures |
+|---|---|
+| Polynomial features | Powers and interactions between input dimensions. With position {{< katex >}}x{{< /katex >}} and velocity {{< katex >}}y{{< /katex >}}, a second-degree feature vector can contain {{< katex >}}1,x,y,x^2,xy,y^2{{< /katex >}}. |
+| Fourier features | Cosines at different frequencies. Lower frequencies capture gradual variation; higher frequencies can capture finer changes over a scaled state space. |
+| Radial basis functions | Smooth local features that respond most strongly near their centres, unlike the hard on/off regions of coarse coding. |
+
+These representations can be nonlinear in the state while the estimate remains **linear in the weights**. Their usefulness depends on feature design; a deep network instead learns intermediate features jointly with the value estimate.
 
 ---
 
@@ -458,7 +464,7 @@ A neural network follows the same broad pattern as a linear approximator:
 
 The difference is representational power. A linear method combines supplied features, while a deep network can learn intermediate features from inputs such as image pixels.
 
-For action selection, a value-based agent approximates {{< katex >}}q(s,a){{< /katex >}} and can act greedily or {{< katex >}}\varepsilon{{< /katex >}}-greedily. Deep Q-learning develops this idea further, but its architecture, replay memory, target network and stability mechanisms belong to the next module.
+For action selection, a value-based agent approximates {{< katex >}}q(s,a){{< /katex >}} and can act greedily or {{< katex >}}\varepsilon{{< /katex >}}-greedily. [Deep Q-Learning and Double DQN]({{< relref "090-deep-q-learning.md" >}}) develops this idea with replay memory, target networks and a neural network for action values.
 
 ---
 
@@ -536,7 +542,7 @@ For action selection, a value-based agent approximates {{< katex >}}q(s,a){{< /k
 
 1. Sutton and Barto, *Reinforcement Learning: An Introduction*, Second Edition, Chapters 9 and 11.
 2. Official Course Content for Value-Based DRL Methods.
-3. Supplied material on on-policy prediction with approximation.
+3. On-policy prediction with approximation and feature construction, consolidated slides pp. 259–295 and recordings 10–11 (feature construction approximately 00:04–00:40 in recording 11).
 
 ---
 {{< home-link "Home" >}} | {{< section-index >}}

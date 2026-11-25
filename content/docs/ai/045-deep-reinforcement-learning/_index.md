@@ -76,6 +76,15 @@ flowchart TD
 
 ## Learning Path
 
+### Extended Study Notes
+
+- [Deep Q-Learning and Double DQN]({{< relref "090-deep-q-learning.md" >}})
+- [Policy Gradients and Actor–Critic]({{< relref "100-policy-gradients-and-actor-critic.md" >}})
+- [Model-Based Deep Reinforcement Learning]({{< relref "110-model-based-deep-reinforcement-learning.md" >}})
+- [Imitation Learning]({{< relref "120-imitation-learning.md" >}})
+
+The learning path below is the full course outline; inclusion in the outline does not imply a dedicated study page.
+
 | # | Topic | Focus | Reference |
 |---:|---|---|---|
 | 1 | Introducing Reinforcement Learning | RL concepts, examples, policy, reward, value, environment model, Tic-Tac-Toe, historical background | T1 Ch. 1 |
