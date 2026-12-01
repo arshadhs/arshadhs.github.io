@@ -22,7 +22,7 @@ Natural language processing helps software find information in text, identify ho
 | [Part-of-speech tagging]({{< relref "060-part-of-speech-tagging.md" >}}) | Word classes, tagsets and Hidden Markov Models |
 | [Statistical and neural taggers]({{< relref "070-statistical-ml-and-neural-models-of-pos-tagging.md" >}}) | Forward, Viterbi, MEMMs and bidirectional taggers |
 | [NLP foundations at a glance]({{< relref "080-foundations-consolidation.md" >}}) | How representation, modelling and tagging fit together |
-| [Grammars, parsing and morphology]({{< relref "080-grammars-parsing-and-morphological-processing(1).md" >}}) | Phrase structure, chart parsing and finite-state morphology |
+| [Grammars, parsing and morphology]({{< relref "085-grammars-parsing-and-morphological-processing.md" >}}) | Phrase structure, chart parsing and finite-state morphology |
 | [Probabilistic constituency parsing]({{< relref "090-parsing.md" >}}) | PCFGs, Chomsky normal form and CKY |
 | [Dependency parsing]({{< relref "100-dependency-parsing.md" >}}) | Heads, relations and transition-based and graph-based parsing |
 | [Attention and contextual embeddings]({{< relref "110-encoder-decoder-attention-and-contextual-embeddings.md" >}}) | Decoding, encoder–decoder models, Transformers and BERT |
