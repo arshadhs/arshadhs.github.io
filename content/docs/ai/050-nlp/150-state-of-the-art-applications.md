@@ -1,169 +1,50 @@
 ---
-title: "State-of-the-Art Applications"
-draft: true
+title: "Text Summarisation and NLP Applications"
+draft: false
 tags: ["AI", "NLP", "Text Summarisation", "NLP Applications"]
 categories: ["AI", "Natural Language Processing"]
 weight: 1500
 menu: main
 ---
 
-# State-of-the-Art Applications
+# Text Summarisation and NLP Applications
 
+A team reading service reports might want a two-line incident update, a list of follow-up actions or a direct answer about the cause. The **audience and purpose** determine which details belong in the summary.
 
-{{% hint info %}}
-This page is a structured learning template. Replace the comments with clear explanations, examples, formulas, diagrams, and practical insights while keeping the Hugo shortcodes intact.
-{{% /hint %}}
+## 1. Extractive and abstractive summarisation ☆
 
-## Learning Objectives
-
-- Compare extractive and abstractive text summarisation.
-- Explain common evaluation approaches and limitations for summarisation.
-- Survey representative state-of-the-art NLP applications.
-- Critically discuss reliability, bias, hallucination, and responsible deployment.
-
-## Chapter Map
-
-| Section | Topic | Status |
+| Approach | Output | Typical issue |
 |---|---|---|
-| 1 | Text Summarisation | ☐ |
-| 2 | Other State-of-the-Art NLP Applications | ☐ |
+| Extractive | Selects sentences or spans from the source | A copied sentence may contain an unexplained pronoun or repeat earlier facts |
+| Abstractive | Writes a condensed account in new wording | A fluent summary can change a number, date or claim |
 
-## Big Picture
+A **generic** summary gives an overview. A **query-focused** summary selects information relevant to a question. A **multi-document** summary also has to manage overlapping facts, conflicting reports and chronology.
 
-<!-- Explain how the chapter connects to earlier topics and what problem it solves. -->
+## 2. From source to summary
 
-## 1. Text Summarisation ☆
+1. **Select content.** A frequency baseline favours sentences containing recurring informative words. TF-IDF can down-weight generic terms. A graph-based method such as TextRank links similar sentences and ranks central ones. Use duplicate checks so repeated reporting does not crowd out other facts.
+2. **Order information.** Chronological order fits incident reports. A short briefing may give the outcome first and then the evidence. Keep explanations close to the claims they qualify.
+3. **Edit for coherence.** Expand unclear references, preserve names, figures, negation and uncertainty, and remove redundant phrases. Neural encoder–decoder models can learn to generate a summary from paired examples.
 
-### Definition
+For **“The system failed at 09:15. The team restored service at 09:42. The cause is still under investigation”**, a short update could say **“Service was restored at 09:42 after a 27-minute outage. The cause is under investigation.”** A query asking only when service returned needs the restoration time and possibly its time zone.
 
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
+## 3. Evaluating a summary ☆
 
-### Intuition
+**ROUGE-2** measures bigram overlap with a reference. A common recall formulation divides the clipped count of matching bigrams by the number of reference bigrams. Precision uses the candidate's bigram count and F1 combines precision and recall. State tokenisation and which variant you report.
 
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
+| Text | Bigrams |
+|---|---|
+| Reference: “service resumed after restart” | service resumed, resumed after, after restart |
+| Candidate: “service resumed after update” | service resumed, resumed after, after update |
 
-### Key Concepts
+Two of three bigrams match, so both precision and recall are 2/3 in this example. Yet *update* changes a fact. Review factual support, coverage, coherence and usefulness alongside overlap. A faithful paraphrase may have low overlap.
 
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
+## 4. Related NLP applications
 
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 2. Other State-of-the-Art NLP Applications ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## Practical Exploration
-
-Compare an extractive summariser with a neural or LLM-based abstractive summariser.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
-
-## Comparison Table
-
-| Concept or Model | Main Idea | Strength | Limitation | Typical Use |
-|---|---|---|---|---|
-| <!-- Item 1 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-| <!-- Item 2 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-
-## Common Mistakes
-
-{{% hint warning %}}
-- <!-- Add a common conceptual mistake. -->
-- <!-- Add a common mathematical or algorithmic mistake. -->
-- <!-- Add a terminology or interpretation mistake. -->
-{{% /hint %}}
-
-## Practice Questions
-
-1. <!-- Definition or explanation question -->
-2. <!-- Comparison question -->
-3. <!-- Calculation, trace, or worked-example question -->
-4. <!-- Application or design question -->
-
-## Key Takeaways
-
-{{% hint success %}}
-- <!-- Most important takeaway -->
-- <!-- Second takeaway -->
-- <!-- Practical interpretation -->
-{{% /hint %}}
-
-## Understanding Checklist
-
-- [ ] I can explain **Text Summarisation** without referring to notes.
-- [ ] I can explain **Other State-of-the-Art NLP Applications** without referring to notes.
+- **Machine translation** preserves meaning across languages. Check names, terminology and meaning alongside reference-based scores.
+- **Question answering** targets the evidence needed for a specific question. Check both the answer and its supporting passage.
+- **Conversational systems** keep track of what the user is trying to do across turns. Test ambiguous requests, corrections and requests the system cannot complete.
 
 ---
+
 {{< home-link "Home" >}} | {{< section-index >}}

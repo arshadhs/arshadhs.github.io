@@ -274,8 +274,7 @@ Common representation methods include:
 - **TF-IDF**: Weights words by how frequent they are locally versus how rare they are across all documents.
 - **Word2Vec**: Learns static word vectors using a neural network to predict words based on their local neighbors.
 - **GloVe**: Creates static word vectors by factoring a macro-level matrix of global word co-occurrence statistics.
-- **Contextual Embeddings**: Uses sequential neural networks to dynamically change a word's vector based on its surrounding sentence.
-- **Transformer Embeddings**: Uses simultaneous self-attention to calculate fluid, long-range word relationships across entire documents in parallel.
+- **Contextual embeddings** use surrounding tokens to represent each occurrence of a word. Bidirectional recurrent networks and Transformer encoders are two ways to build them.
 
 Conceptually:
 
@@ -349,11 +348,11 @@ print("GloVe 'bank' Vector Shape:", glove_vector.shape)
 # HUGGING FACE (Contextual / Transformers)
 # ==========================================
 
-# 6. Contextual Embeddings (BiLSTM / Feature-based via pipeline)
+# 6. Contextual embeddings with a Transformer feature extraction pipeline
 # DistilBERT works well here to show context shifts dynamically
 nlp_pipe = pipeline("feature-extraction", model="distilbert-base-uncased")
 
-# Notice how the vector for 'bank' shifts between doc 1 and doc 2
+# Extract the contextual token representations for both sentences
 context_doc1 = np.array(nlp_pipe(documents[0]))  # Shape: (1, sequence_length, hidden_dim)
 context_doc2 = np.array(nlp_pipe(documents[1]))
 print("Contextual (DistilBERT) Sequence Shape:", context_doc1.shape)
@@ -367,7 +366,7 @@ inputs = tokenizer(documents, padding=True, truncation=True, return_tensors="pt"
 with torch.no_grad():
     outputs = model(**inputs)
 
-# The last hidden state contains the precise contextualized self-attention embeddings
+# The last hidden state holds one contextual vector per token.
 transformer_embeddings = outputs.last_hidden_state
 print("Transformer Last Hidden State Shape:", transformer_embeddings.shape)
 ```
@@ -591,8 +590,7 @@ Serves as the standard benchmark for testing machine translation accuracy.
 Penalises alternative phrasing, counting synonyms like "couch" and "sofa" as mismatched.
 
 **ROUGE** (Recall-Oriented Understudy for Gisting Evaluation)
-Measures how much information from the human reference text is captured in the summary.
-Serves as the primary metric for text summarisation and abstract creation.Focuses entirely on content recall, occasionally overlooking poor sentence grammar.
+Measures overlap with a reference summary. ROUGE-2 uses bigrams and can be reported as precision, recall or F1. Read the summary against its source to check factual accuracy and coverage.
 
 **METEOR**
 Compares generated text to references by factoring in exact matches, word stems, and synonyms.
@@ -600,8 +598,7 @@ Matches words with identical roots, such as pairing "running" with "runs".
 Aligns closely with subjective human judgements of text quality than BLEU.
 
 **Perplexity**
-Tracks how confused or uncertain a language model is when predicting the next word.
-Indicates lower numbers mean the generated text is fluent, natural, and predictable.
+Measures how well the model predicts held-out tokens. A lower value indicates better prediction under the same evaluation setup. Fluency and factual accuracy need their own checks.
 
 ### LLM-Based Evaluation (Modern Approach)
 
@@ -615,11 +612,7 @@ Catches and penalises artificial fabrications or hallucinations in the text.
 
 ## Practical Exploration
 
-Explore tokenisation, sentence splitting, part-of-speech tagging, and named-entity recognition using NLTK or spaCy.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
+Run a tagger on **“Book a room near the station”** and **“The book is near the station.”** Compare the tags for *book* and consider how the neighbouring words help the model recognise its grammatical role.
 
 ## Comparison Table
 

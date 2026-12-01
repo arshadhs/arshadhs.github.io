@@ -1,6 +1,6 @@
 ---
 title: "Dependency Parsing"
-draft: true
+draft: false
 tags: ["AI", "NLP", "Dependency Parsing", "Syntax"]
 categories: ["AI", "Natural Language Processing"]
 weight: 1000
@@ -9,349 +9,42 @@ menu: main
 
 # Dependency Parsing
 
+Dependency parsing connects **words directly**. In **“Aisha booked a room”**, *booked* heads the clause, *Aisha* is its subject, and *room* is its object. The determiner *a* depends on *room*. A constituency parse groups *a room* into a phrase, while a dependency tree identifies the head and its relation to the other words.
 
-{{% hint info %}}
-This page is a structured learning template. Replace the comments with clear explanations, examples, formulas, diagrams, and practical insights while keeping the Hugo shortcodes intact.
-{{% /hint %}}
-
-## Learning Objectives
-
-- Represent sentence structure using heads and dependency relations.
-- Explain the role of dependency formalisms and treebanks.
-- Compare transition-based and graph-based parsing.
-- Describe how neural networks are used in modern dependency parsers.
-
-## Chapter Map
-
-| Section | Topic | Status |
+| Head | Dependent | Example label |
 |---|---|---|
-| 1 | Dependency Relations | ☐ |
-| 2 | Dependency Formalisms | ☐ |
-| 3 | Dependency Treebanks | ☐ |
-| 4 | Transition-Based Dependency Parsing | ☐ |
-| 5 | Graph-Based Dependency Parsing | ☐ |
-| 6 | Dependency Parsers Using Neural Networks | ☐ |
+| ROOT | booked | root |
+| booked | Aisha | nsubj |
+| booked | room | obj |
+| room | a | det |
 
-## Big Picture
+## 1. Trees and treebanks
 
-<!-- Explain how the chapter connects to earlier topics and what problem it solves. -->
+In a basic dependency tree every token has one incoming head arc, arcs have no cycles, and every token can be reached from the root. In a **projective** tree, the subtree under each head occupies a contiguous span. A crossing between arcs drawn above the sentence signals a non-projective structure. Treebanks supply annotated examples and specify choices such as which word is the head of a coordination. Universal Dependencies is one widely used annotation scheme.
 
-## 1. Dependency Relations ☆
+## 2. Transition-based parsing ☆
 
-### Definition
+The parser builds arcs by moving through configurations containing a stack, a buffer of unread tokens and the arcs built so far. In the **arc-eager** system:
 
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
+| Action | Effect |
+|---|---|
+| Shift | Move the first buffer word onto the stack |
+| Left-Arc | Add an arc from the first buffer word to the stack top and pop the stack top |
+| Right-Arc | Add an arc from the stack top to the first buffer word and move that buffer word onto the stack |
+| Reduce | Pop a stack word that already has a head |
 
-### Intuition
+Starting with ROOT on the stack, shift *Aisha*. With *booked* at the front of the buffer, Left-Arc creates `booked → Aisha`. Right-Arc then creates `ROOT → booked`. Shift *a*, apply Left-Arc when *room* is at the front of the buffer, then apply Right-Arc to attach *room* to *booked*. Reduce the remaining headed stack words. A model predicts legal actions from the configuration. Greedy action selection is fast, and an early bad decision can limit the remaining options.
 
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
+## 3. Graph-based parsing ☆
 
-### Key Concepts
+Score each possible directed head–dependent arc, then choose a valid tree with the highest total score. Choosing each dependent's best arc independently can create a cycle. **Chu–Liu/Edmonds** resolves this for a maximum spanning arborescence by contracting cycles and expanding them as it recovers the tree. **Eisner's algorithm** uses dynamic programming to find a highest-scoring projective tree. Enforce the treebank's root constraints when decoding.
 
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
+Neural parsers can encode each word in context and learn separate head and dependent representations. A scoring layer estimates how compatible the two roles are, and a decoder assembles the tree. The learned scorer and tree-building algorithm solve different parts of the problem.
 
-### Formula or Model
+## 4. Checking a parse
 
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 2. Dependency Formalisms ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 3. Dependency Treebanks ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 4. Transition-Based Dependency Parsing ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 5. Graph-Based Dependency Parsing ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 6. Dependency Parsers Using Neural Networks ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## Practical Exploration
-
-Visualise dependency trees with spaCy and analyse incorrect or ambiguous parses.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
-
-## Comparison Table
-
-| Concept or Model | Main Idea | Strength | Limitation | Typical Use |
-|---|---|---|---|---|
-| <!-- Item 1 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-| <!-- Item 2 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-
-## Common Mistakes
-
-{{% hint warning %}}
-- <!-- Add a common conceptual mistake. -->
-- <!-- Add a common mathematical or algorithmic mistake. -->
-- <!-- Add a terminology or interpretation mistake. -->
-{{% /hint %}}
-
-## Practice Questions
-
-1. <!-- Definition or explanation question -->
-2. <!-- Comparison question -->
-3. <!-- Calculation, trace, or worked-example question -->
-4. <!-- Application or design question -->
-
-## Key Takeaways
-
-{{% hint success %}}
-- <!-- Most important takeaway -->
-- <!-- Second takeaway -->
-- <!-- Practical interpretation -->
-{{% /hint %}}
-
-## Understanding Checklist
-
-- [ ] I can explain **Dependency Relations** without referring to notes.
-- [ ] I can explain **Dependency Formalisms** without referring to notes.
-- [ ] I can explain **Dependency Treebanks** without referring to notes.
-- [ ] I can explain **Transition-Based Dependency Parsing** without referring to notes.
-- [ ] I can explain **Graph-Based Dependency Parsing** without referring to notes.
-- [ ] I can explain **Dependency Parsers Using Neural Networks** without referring to notes.
+**Unlabelled attachment score (UAS)** counts tokens with the correct head. **Labelled attachment score (LAS)** also requires the correct relation label. If all four words in the example have the right heads but *room* is assigned the wrong relation, UAS is 100% and LAS is 75% under the same four-token scoring policy.
 
 ---
+
 {{< home-link "Home" >}} | {{< section-index >}}

@@ -3,7 +3,7 @@ title: "Grammars, Parsing, and Morphological Processing"
 draft: false
 tags: ["Natural Language Processing", "NLP", "Grammars", "Context-Free Grammar", "Parsing", "Chart Parsing", "Morphology"]
 categories: ["AI", "ML"]
-weight: 800
+weight: 850
 menu: main
 ---
 
@@ -12,17 +12,6 @@ menu: main
 Natural-language sentences are more than sequences of words. Their words form phrases, and the way those phrases are grouped determines the sentence's structure and meaning.
 
 A grammar describes the structures that a language permits. A parser uses that grammar to discover the hidden structure of a particular sentence.
-
-## Course Content
-
-- Grammars and sentence structure
-- What makes a good grammar
-- A bottom-up chart parser
-- Probabilistic Context-Free Grammars
-- Probabilistic CKY parsing of PCFGs
-- Ways to learn PCFG rule probabilities
-- Problems with PCFGs
-- Improving PCFGs by splitting non-terminals and using lexicalised CFGs
 
 ## Learning Objectives
 

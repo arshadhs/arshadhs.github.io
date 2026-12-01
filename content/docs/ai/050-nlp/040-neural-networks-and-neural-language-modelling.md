@@ -172,7 +172,7 @@ P(w_t\mid w_{t-3},w_{t-2},w_{t-1})=\operatorname{softmax}(\mathbf{U}\mathbf{h}+\
 {{< /katex >}}
 {{% /colour %}}
 
-## 7. Why Neural Models Generalise Better
+## 7. How Neural Models Generalise
 
 Consider:
 
@@ -213,6 +213,10 @@ Parameters are updated in the direction that reduces the loss:
 {{% /colour %}}
 
 Here {{< katex >}} \eta {{< /katex >}} is the learning rate.
+
+### Reading the training loss
+
+For a single target token, cross-entropy is the negative natural logarithm of the probability assigned to that token. If the model assigns the correct next token probability 0.25, the loss is about 1.39. If it assigns probability 0.50, the loss falls to about 0.69. Backpropagation applies the chain rule to calculate how the output error depends on the weights, including the embeddings that are trained with the model.
 
 ### Embedding Choices
 

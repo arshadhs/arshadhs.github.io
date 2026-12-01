@@ -1,282 +1,85 @@
 ---
-title: "Retrieval Augmented Generation"
-draft: true
+title: "Retrieval-Augmented Generation"
+draft: false
 tags: ["AI", "NLP", "RAG", "Large Language Models"]
 categories: ["AI", "Natural Language Processing"]
 weight: 1400
 menu: main
 ---
 
-# Retrieval Augmented Generation
+# Retrieval-Augmented Generation
 
+A policy assistant may know how to explain annual leave in general, but someone asking how many days they can carry forward needs the current policy. **Retrieval-augmented generation (RAG)** looks for relevant evidence at query time and gives it to a language model along with the question.
 
-{{% hint info %}}
-This page is a structured learning template. Replace the comments with clear explanations, examples, formulas, diagrams, and practical insights while keeping the Hugo shortcodes intact.
-{{% /hint %}}
+## 1. What happens before and during a query ☆
 
-## Learning Objectives
-
-- Explain why retrieval can enhance a large language model.
-- Describe the main stages of a RAG pipeline.
-- Explain the role of embeddings, vector search, retrieved context, and generation.
-- Identify suitable RAG applications and common evaluation concerns.
-
-## Chapter Map
-
-| Section | Topic | Status |
-|---|---|---|
-| 1 | Large Language Model Enhancement | ☐ |
-| 2 | Accessing External Knowledge Bases | ☐ |
-| 3 | Semantic Search | ☐ |
-| 4 | Chatbot and Knowledge Base Enrichment Applications | ☐ |
-
-## Big Picture
-
-<!-- Explain how the chapter connects to earlier topics and what problem it solves. -->
-
-```mermaid
+{{< mermaid >}}
 flowchart TD
-    A[User Query] --> B[Query Embedding]
-    B --> C[Retriever]
-    D[External Knowledge Base] --> C
-    C --> E[Relevant Context]
-    E --> F[LLM Prompt]
-    A --> F
-    F --> G[Grounded Response]
-
+    A["Source documents"] --> B["Chunk and index"]
+    B --> D["Retrieve candidates"]
+    C["User query"] --> D
+    D --> E["Rerank and select evidence"]
+    E --> F["Generate an answer"]
+    C --> F
     style A fill:#E1F5FE
     style B fill:#C8E6C9
-    style C fill:#FFF9C4
-    style D fill:#EDE7F6
-    style E fill:#E1F5FE
+    style C fill:#E1F5FE
+    style D fill:#FFF9C4
+    style E fill:#EDE7F6
     style F fill:#C8E6C9
-    style G fill:#FFF9C4
-```
+{{< /mermaid >}}
 
-## 1. Large Language Model Enhancement ☆
+**At indexing time**, choose authoritative sources, divide them into passages, retain metadata and build a searchable index. **At query time**, retrieve candidate passages, optionally rerank them, fit the best evidence into the prompt and generate an answer. Preserve source identifiers so a reader can verify claims against the original text.
 
-### Definition
+### Chunking and context
 
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
+A fixed token window is easy to implement. Overlap can rescue a sentence that crosses a boundary, at the cost of indexing repeated text. Structure-aware chunking can keep a policy exception with the paragraph or table it qualifies. Carry headings, dates and document versions with the chunk so that the retrieved excerpt remains interpretable.
 
-### Intuition
+The context window must fit the instructions, question, evidence and reserved output. With an 8,192-token window, 800 tokens of instructions and question, and 1,024 reserved for the answer, up to 6,368 tokens remain for evidence and its formatting.
 
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
+## 2. Finding and ranking evidence ☆
 
-### Key Concepts
+| Method | What it scores | When it helps |
+|---|---|---|
+| Sparse retrieval (BM25) | Query term matches, adjusted for rarity, repeated occurrences and document length | Exact names, codes and uncommon terms |
+| Dense retrieval | Similarity between query and passage embeddings | Paraphrases and related meanings |
+| Hybrid retrieval | Candidates from both sparse and dense search | Queries that combine exact terms and semantic cues |
+| Cross-encoder reranking | Relevance of a query and candidate read together | Refining a limited set of candidates |
 
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
+A **bi-encoder** embeds the query and each passage independently, so passage vectors can be computed ahead of time. Exact search compares against every indexed vector. Approximate nearest-neighbour search trades some retrieval accuracy for speed. A vector index supports similarity search. A vector database can also manage stored vectors, metadata, filters and updates.
 
-### Formula or Model
+**Reciprocal rank fusion (RRF)** combines rankings without having to compare raw BM25 and dense scores on the same scale. Add {{< katex >}}1/(c+r){{< /katex >}} for each list where the passage appears, with rank {{< katex >}}r{{< /katex >}} starting at one. With {{< katex >}}c=60{{< /katex >}}, a passage at ranks 2 and 5 scores about 0.0315. A passage ranked first in only one list scores about 0.0164. Rerank the fused candidates if better ordering justifies the extra latency.
 
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
+### How BM25 uses matches
 
-{{% colour "green" %}}
+A common BM25 form adds one contribution per query term. For a term with frequency {{< katex >}}f{{< /katex >}} in a passage of length {{< katex >}}L{{< /katex >}}, this contribution is:
+
+{{% colour "red" %}}
 {{< katex display=true >}}
-FORMULA HERE
+\operatorname{IDF}(t)\;
+\frac{f(k_1+1)}{f+k_1(1-b+b L/L_{\mathrm{avg}})}
 {{< /katex >}}
 {{% /colour %}}
 
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
+The parameter {{< katex >}}k_1{{< /katex >}} controls how quickly extra repeats stop helping, and {{< katex >}}b{{< /katex >}} controls length normalisation. With {{< katex >}}k_1=1.5{{< /katex >}} and an average-length passage, the multiplier on IDF is 1 for a single match and about 1.43 for two. The second match helps, but less than the first.
 
-### Worked Example
+## 3. Generating an answer from evidence
 
-<!-- Add a small step-by-step example. -->
+Ask the model to use the selected passages, cite the supporting source and indicate when evidence is missing. Pass document permissions to the retrieval layer so the prompt receives only passages the reader is allowed to see. For a question about carry-forward days, keep the policy year and the exceptions for different employment contracts with each candidate passage.
 
-### Why It Matters in NLP
+## 4. Finding out what went wrong
 
-<!-- Explain where this concept is used in real NLP systems. -->
+**Hit rate at k** is the fraction of queries with at least one relevant passage in the first k results. If three out of four questions retrieve supporting evidence among the first five passages, hit rate at 5 is 0.75. **Recall at k** measures the fraction of all relevant items retrieved, which matters when a question needs several passages.
 
-### Key Points to Remember
+| Symptom | Inspect first |
+|---|---|
+| Supporting passage is absent | Source coverage, chunk boundaries, filters and query terms |
+| Evidence is retrieved but dropped | Reranking and the prompt's token budget |
+| Evidence is in the prompt but the answer contradicts it | Grounding, source conflicts and answer instructions |
+| Answer cites a passage that does not support the claim | Claim-level support and citation mapping |
 
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 2. Accessing External Knowledge Bases ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 3. Semantic Search ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 4. Chatbot and Knowledge Base Enrichment Applications ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## Practical Exploration
-
-Build a small RAG pipeline over a limited document collection and inspect retrieved evidence.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
-
-## Comparison Table
-
-| Concept or Model | Main Idea | Strength | Limitation | Typical Use |
-|---|---|---|---|---|
-| <!-- Item 1 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-| <!-- Item 2 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-
-## Common Mistakes
-
-{{% hint warning %}}
-- <!-- Add a common conceptual mistake. -->
-- <!-- Add a common mathematical or algorithmic mistake. -->
-- <!-- Add a terminology or interpretation mistake. -->
-{{% /hint %}}
-
-## Practice Questions
-
-1. <!-- Definition or explanation question -->
-2. <!-- Comparison question -->
-3. <!-- Calculation, trace, or worked-example question -->
-4. <!-- Application or design question -->
-
-## Key Takeaways
-
-{{% hint success %}}
-- <!-- Most important takeaway -->
-- <!-- Second takeaway -->
-- <!-- Practical interpretation -->
-{{% /hint %}}
-
-## Understanding Checklist
-
-- [ ] I can explain **Large Language Model Enhancement** without referring to notes.
-- [ ] I can explain **Accessing External Knowledge Bases** without referring to notes.
-- [ ] I can explain **Semantic Search** without referring to notes.
-- [ ] I can explain **Chatbot and Knowledge Base Enrichment Applications** without referring to notes.
+Evaluate retrieval and final answers on the same representative questions. Include questions that require exceptions, documents with conflicting versions, and questions with no answer in the available sources.
 
 ---
+
 {{< home-link "Home" >}} | {{< section-index >}}

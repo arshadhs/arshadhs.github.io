@@ -60,7 +60,7 @@ menu: main
 
 ## Big Picture
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Words and Documents] --> B[Observe Their Context]
     B --> C[Represent Them as Vectors]
@@ -74,7 +74,7 @@ flowchart TD
     style D fill:#EDE7F6
     style E fill:#E1F5FE
     style F fill:#C8E6C9
-```
+{{< /mermaid >}}
 
 ## 1. Lexical Semantics ☆
 
@@ -119,7 +119,7 @@ For example, the lemma **mouse** can express different senses:
 1. A small rodent.
 2. A hand-operated device used to control a computer cursor.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[mouse - lemma] --> B[Small rodent]
     A --> C[Computer input device]
@@ -127,7 +127,7 @@ flowchart TD
     style A fill:#E1F5FE
     style B fill:#C8E6C9
     style C fill:#FFF9C4
-```
+{{< /mermaid >}}
 
 A lemma can therefore be **polysemous**, meaning that it has more than one related sense.
 
@@ -155,7 +155,7 @@ The written form is a **symbol**, while a sense is the meaning selected from the
 
 Words can be connected through different types of semantic relationships.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Semantic Relationships] --> B[Synonymy]
     A --> C[Similarity]
@@ -169,7 +169,7 @@ flowchart TD
     style D fill:#EDE7F6
     style E fill:#C8E6C9
     style F fill:#FFF9C4
-```
+{{< /mermaid >}}
 
 ### 3.1 Synonymy
 
@@ -320,7 +320,7 @@ Because their neighbouring words are similar, their meanings are also likely to 
 
 The difference in meaning between two words can therefore be estimated from the difference between their linguistic environments.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Observe a Word] --> B[Collect Neighbouring Words]
     B --> C[Build a Context Profile]
@@ -332,7 +332,7 @@ flowchart TD
     style C fill:#FFF9C4
     style D fill:#EDE7F6
     style E fill:#E1F5FE
-```
+{{< /mermaid >}}
 
 ### Inferring the Meaning of an Unknown Word
 
@@ -362,7 +362,7 @@ Each word is represented as a point in a high-dimensional semantic space. The co
 
 The vectors used to represent words are called **word embeddings**.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Word] --> B[Observe Distribution]
     B --> C[Create Numerical Vector]
@@ -374,7 +374,7 @@ flowchart TD
     style C fill:#FFF9C4
     style D fill:#EDE7F6
     style E fill:#E1F5FE
-```
+{{< /mermaid >}}
 
 Words with similar meanings should appear close together or point in similar directions in this space.
 
@@ -417,7 +417,8 @@ Word representations can be divided broadly into two groups.
 | Type | Representation | Main Idea | Examples |
 |---|---|---|---|
 | Frequency-based | Sparse, high-dimensional | Use counts or weighted counts | Count vector, co-occurrence vector, TF-IDF |
-| Prediction-based | Dense, low-dimensional | Learn by predicting surrounding context | Word2Vec, Skip-gram, CBOW, GloVe |
+| Prediction-based | Dense, low-dimensional | Learn by predicting surrounding context | Word2Vec (Skip-gram, CBOW) |
+| Co-occurrence regression | Dense, low-dimensional | Fit vectors to global co-occurrence statistics | GloVe |
 
 ### Frequency-Based Embeddings
 
@@ -436,10 +437,6 @@ Prediction-based methods:
 - Use surrounding context to train the representation.
 - Usually produce dense, lower-dimensional vectors.
 - Give similar words similar vector representations.
-
-This page develops the foundations using **count-based representations** and **TF-IDF**. Prediction-based approaches are introduced separately.
-
-The prediction-based approaches are developed in Sections 15–23 after the count-based foundations and their applications.
 
 ---
 
@@ -739,7 +736,7 @@ TF-IDF balances two requirements:
 1. Reward words that occur frequently within a particular document.
 2. Down-weight words that occur across many documents in the collection.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Raw Word Count] --> B[Term Frequency]
     A --> C[Document Frequency]
@@ -752,7 +749,7 @@ flowchart TD
     style C fill:#FFF9C4
     style D fill:#EDE7F6
     style E fill:#E1F5FE
-```
+{{< /mermaid >}}
 
 ### 11.1 Term Frequency ☆
 
@@ -986,7 +983,7 @@ Frequency-based methods construct vectors from explicit co-occurrence counts. Pr
 
 Word2Vec asks whether two words genuinely occur in one another's context. The prediction task is a means to an end: after training, the valuable output is the set of learned word embeddings.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Text Corpus] --> B[Context Windows]
     B --> C[Positive and Negative Pairs]
@@ -1000,7 +997,7 @@ flowchart TD
     style D fill:#EDE7F6
     style E fill:#E1F5FE
     style F fill:#C8E6C9
-```
+{{< /mermaid >}}
 
 ### Self-Supervision
 
@@ -1059,7 +1056,7 @@ For a vocabulary of size {{< katex >}} |V| {{< /katex >}} and embedding dimensio
 
 Multiplying a one-hot word vector by the matrix selects the corresponding row. This operation is an **embedding lookup**.
 
-```mermaid
+{{< mermaid >}}
 flowchart LR
     A[One-Hot Word] --> B[Embedding Matrix]
     B --> C[Dense Vector]
@@ -1067,7 +1064,7 @@ flowchart LR
     style A fill:#E1F5FE
     style B fill:#C8E6C9
     style C fill:#FFF9C4
-```
+{{< /mermaid >}}
 
 Dense vectors commonly use a few hundred dimensions rather than one dimension for every vocabulary word.
 
@@ -1385,7 +1382,7 @@ Bias-reduction techniques can lessen unwanted associations, but generally cannot
 
 Like Word2Vec, it learns dense word embeddings. Unlike Word2Vec's local prediction windows, GloVe begins with global word–word co-occurrence statistics collected across the corpus.
 
-```mermaid
+{{< mermaid >}}
 flowchart TD
     A[Text Corpus] --> B[Global Co-occurrence Matrix]
     B --> C[Learn Dense Vectors]
@@ -1395,7 +1392,7 @@ flowchart TD
     style B fill:#C8E6C9
     style C fill:#FFF9C4
     style D fill:#EDE7F6
-```
+{{< /mermaid >}}
 
 Let {{< katex >}} X_{ij} {{< /katex >}} be the number of times context word {{< katex >}} j {{< /katex >}} occurs near target word {{< katex >}} i {{< /katex >}}.
 

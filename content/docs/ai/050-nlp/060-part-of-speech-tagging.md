@@ -252,7 +252,7 @@ An HMM gives rise to three general problems:
 2. **Decoding** — find the most likely hidden-state sequence for the observations.
 3. **Learning** — estimate model parameters from data.
 
-For POS tagging, decoding means finding the most probable sequence of grammatical tags for the observed words. The specific dynamic-programming algorithms for likelihood and decoding form the next stage of this topic family.
+For POS tagging, decoding means finding the most probable sequence of grammatical tags for the observed words. Use Viterbi to find the best tag sequence. Use the forward algorithm to compute the probability of the sentence across all possible tag sequences.
 
 ## Common Mistakes
 

@@ -1,371 +1,63 @@
 ---
-title: "Encoder-Decoder Models, Attention and Contextual Embeddings"
-draft: true
+title: "Encoder–Decoder Models, Attention and Contextual Embeddings"
+draft: false
 tags: ["AI", "NLP", "Transformers", "BERT"]
 categories: ["AI", "Natural Language Processing"]
 weight: 1100
 menu: main
 ---
 
-# Encoder-Decoder Models, Attention and Contextual Embeddings
+# Encoder–Decoder Models, Attention and Contextual Embeddings
 
+Translation and summarisation produce sequences whose lengths can differ from the input. In an **encoder–decoder** model, the encoder builds source representations and the decoder generates one output token at a time. Attention lets the decoder consult different source positions as its output changes.
 
-{{% hint info %}}
-This page is a structured learning template. Replace the comments with clear explanations, examples, formulas, diagrams, and practical insights while keeping the Hugo shortcodes intact.
-{{% /hint %}}
+## 1. Choosing the next token
 
-## Learning Objectives
+An autoregressive model estimates a distribution for the next token given the prefix. In an encoder–decoder model it also conditions on the source. The probability of a complete sequence is the product of its successive token probabilities.
 
-- Explain encoder-decoder architectures for sequence-to-sequence tasks.
-- Describe the intuition and purpose of attention and self-attention.
-- Outline the main components of Transformer networks.
-- Explain how BERT produces contextual word representations.
-
-## Chapter Map
-
-| Section | Topic | Status |
+| Decoding method | How it chooses | Typical trade-off |
 |---|---|---|
-| 1 | Neural Language Models and Generation | ☐ |
-| 2 | Encoder-Decoder Networks and Attention | ☐ |
-| 3 | Applications of Encoder-Decoder Networks | ☐ |
-| 4 | Self-Attention and Transformer Networks | ☐ |
-| 5 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding | ☐ |
-| 6 | Contextual Word Representations | ☐ |
+| Greedy | Takes the most likely next token at each step | Fast and deterministic |
+| Beam search | Keeps the best few partial sequences by cumulative score | More search, higher cost |
+| Sampling | Draws a token from the distribution | Produces varied outputs |
 
-## Big Picture
+Suppose two candidate first tokens have probabilities 0.60 and 0.40. If their best continuations have probabilities 0.50 and 0.95 respectively, the prefixes score 0.30 and 0.38. A beam of width two can keep the second path alive. When sampling, lowering a positive temperature sharpens the distribution and raising it spreads probability more evenly.
 
-<!-- Explain how the chapter connects to earlier topics and what problem it solves. -->
+## 2. From encoder–decoder attention to Q, K and V ☆
 
-```mermaid
-flowchart TD
-    A[Input Tokens] --> B[Token and Position Embeddings]
-    B --> C[Encoder or Transformer Blocks]
-    C --> D[Contextual Representations]
-    D --> E[Task-Specific Output]
+Early recurrent encoder–decoder models compressed the source into one fixed-size vector. Attention lets each decoder step score the available encoder states and take a weighted average of them. The weights can change as the decoder moves through the output.
 
-    style A fill:#E1F5FE
-    style B fill:#C8E6C9
-    style C fill:#FFF9C4
-    style D fill:#EDE7F6
-    style E fill:#E1F5FE
-```
+A Transformer obtains a **query** (what a position is looking for), a **key** (how a position can be matched) and a **value** (the information it contributes) through learned projections. Dot products match queries with keys. Divide scores by the square root of the key dimension to control their scale, then apply softmax across available keys.
 
-## 1. Neural Language Models and Generation ☆
-
-### Definition
-
-{{% colour "blue" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
+{{% colour "red" %}}
 {{< katex display=true >}}
-FORMULA HERE
+\operatorname{Attention}(Q,K,V)=
+\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
 {{< /katex >}}
 {{% /colour %}}
 
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
+The mask {{< katex >}}M{{< /katex >}} assigns a large negative score, conceptually negative infinity, to disallowed positions.
 
-### Worked Example
+| Attention | Queries | Keys and values | Which tokens can contribute? |
+|---|---|---|---|
+| Encoder self-attention | Encoder sequence | Same encoder sequence | All non-padding input positions |
+| Causal decoder self-attention | Decoder sequence | Same decoder sequence | Current and earlier decoder positions, subject to padding |
+| Encoder–decoder cross-attention | Decoder states | Encoder outputs | Available source positions |
 
-<!-- Add a small step-by-step example. -->
+### Attention shapes
 
-### Why It Matters in NLP
+For 10 tokens and a model width of 512 split into 8 equal heads, a common setup gives each head a query, key and value vector of width 64 per token. Each self-attention head forms a 10-by-10 query–key score matrix. Heads use separate projections. Their outputs are concatenated and projected back to the model width. Standard dense self-attention forms a number of scores proportional to the square of sequence length.
 
-<!-- Explain where this concept is used in real NLP systems. -->
+## 3. Transformer blocks
 
-### Key Points to Remember
+Positional representations supply word-order information. Multi-head attention mixes information across tokens. A position-wise feed-forward network then transforms each token representation. Residual connections and layer normalisation help the network train. Encoder-only models support bidirectional representations, decoder-only models generate autoregressively, and encoder–decoder models combine source encoding and conditional generation.
 
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
+## 4. BERT and contextual embeddings ☆
 
-## 2. Encoder-Decoder Networks and Attention ☆
+BERT uses a bidirectional Transformer encoder. **Masked language modelling** trains it to predict selected tokens from the available surrounding text. Original BERT also used **next sentence prediction** during pretraining. You can fine-tune a sequence-level head for classification or a token-level head for tagging and extractive question answering.
 
-### Definition
-
-{{% colour "blue" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 3. Applications of Encoder-Decoder Networks ☆
-
-### Definition
-
-{{% colour "blue" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 4. Self-Attention and Transformer Networks ☆
-
-### Definition
-
-{{% colour "blue" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 5. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding ☆
-
-### Definition
-
-{{% colour "blue" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 6. Contextual Word Representations ☆
-
-### Definition
-
-{{% colour "blue" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## Practical Exploration
-
-Use a pre-trained Transformer or BERT model for a simple NLP task and inspect token representations.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
-
-## Comparison Table
-
-| Concept or Model | Main Idea | Strength | Limitation | Typical Use |
-|---|---|---|---|---|
-| <!-- Item 1 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-| <!-- Item 2 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-
-## Common Mistakes
-
-{{% hint warning %}}
-- <!-- Add a common conceptual mistake. -->
-- <!-- Add a common mathematical or algorithmic mistake. -->
-- <!-- Add a terminology or interpretation mistake. -->
-{{% /hint %}}
-
-## Practice Questions
-
-1. <!-- Definition or explanation question -->
-2. <!-- Comparison question -->
-3. <!-- Calculation, trace, or worked-example question -->
-4. <!-- Application or design question -->
-
-## Key Takeaways
-
-{{% hint success %}}
-- <!-- Most important takeaway -->
-- <!-- Second takeaway -->
-- <!-- Practical interpretation -->
-{{% /hint %}}
-
-## Understanding Checklist
-
-- [ ] I can explain **Neural Language Models and Generation** without referring to notes.
-- [ ] I can explain **Encoder-Decoder Networks and Attention** without referring to notes.
-- [ ] I can explain **Applications of Encoder-Decoder Networks** without referring to notes.
-- [ ] I can explain **Self-Attention and Transformer Networks** without referring to notes.
-- [ ] I can explain **BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding** without referring to notes.
-- [ ] I can explain **Contextual Word Representations** without referring to notes.
+A static embedding gives *bank* one vector. A contextual encoder gives *bank* in **“the river flooded the bank”** a different representation from *bank* in **“the bank approved the loan”**. If a word splits into multiple subword tokens, make the choice of first piece or pooled representation explicit when comparing words.
 
 ---
+
 {{< home-link "Home" >}} | {{< section-index >}}

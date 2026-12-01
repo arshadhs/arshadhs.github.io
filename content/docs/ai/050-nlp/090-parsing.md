@@ -1,498 +1,67 @@
 ---
-title: "Parsing"
-draft: true
+title: "Probabilistic Constituency Parsing"
+draft: false
 tags: ["AI", "NLP", "Parsing", "Context-Free Grammar"]
 categories: ["AI", "Natural Language Processing"]
 weight: 900
 menu: main
 ---
 
-# Parsing
+# Probabilistic Constituency Parsing
 
+A grammar can give one sentence several valid trees. A **probabilistic context-free grammar (PCFG)** scores candidate trees so the parser can rank them. In **“I saw the guide with binoculars”**, the prepositional phrase can attach to the verb phrase or to the noun phrase. The preferred attachment changes who had the binoculars.
 
-{{% hint info %}}
-This page is a structured learning template. Replace the comments with clear explanations, examples, formulas, diagrams, and practical insights while keeping the Hugo shortcodes intact.
-{{% /hint %}}
+## 1. Scoring a tree with a PCFG ☆
 
-## Learning Objectives
+For each non-terminal, the probabilities of all rules that expand it sum to 1. A tree gets the product of the probabilities of every rule occurrence used in its derivation. If a sentence has several parses, its total probability under the grammar is the sum of their probabilities.
 
-- Explain how grammars represent sentence structure.
-- Describe bottom-up chart parsing and the role of dynamic programming.
-- Explain PCFG rule probabilities and probabilistic parsing.
-- Discuss limitations of basic PCFGs and common improvements.
+From a treebank, count how often a rule occurs and divide by the total number of expansions of its left-hand side.
 
-## Chapter Map
-
-| Section | Topic | Status |
-|---|---|---|
-| 1 | Grammars and Sentence Structure | ☐ |
-| 2 | What Makes a Good Grammar | ☐ |
-| 3 | A Bottom-Up Chart Parser | ☐ |
-| 4 | Probabilistic Context-Free Grammars | ☐ |
-| 5 | Probabilistic CKY Parsing of PCFGs | ☐ |
-| 6 | Learning PCFG Rule Probabilities | ☐ |
-| 7 | Problems with PCFGs | ☐ |
-| 8 | Improving PCFGs by Splitting Non-Terminals | ☐ |
-| 9 | Lexicalised Context-Free Grammars | ☐ |
-
-## Big Picture
-
-<!-- Explain how the chapter connects to earlier topics and what problem it solves. -->
-
-## 1. Grammars and Sentence Structure ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
+{{% colour "red" %}}
 {{< katex display=true >}}
-FORMULA HERE
+P(A\to\beta)=\frac{\operatorname{count}(A\to\beta)}
+{\sum_{\gamma}\operatorname{count}(A\to\gamma)}
 {{< /katex >}}
 {{% /colour %}}
 
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
+If 80 of 100 noun-phrase expansions use `NP → Det N`, its maximum-likelihood estimate is 0.8.
 
-### Worked Example
+## 2. CKY and Chomsky normal form ☆
 
-<!-- Add a small step-by-step example. -->
+Standard CKY builds larger constituents from smaller spans. It uses a grammar in **Chomsky normal form (CNF)**, where rules for non-empty inputs have the form `A → B C` or `A → word`. Preparing a grammar can involve replacing terminals in longer rules with preterminals, binarising long rules, and handling unit and empty productions. For a PCFG, the transformation must preserve the derivation scores the parser needs.
 
-### Why It Matters in NLP
+The chart starts with lexical categories for individual words. For each longer span, try each split, combine the left and right cells using compatible binary rules, and keep the best score and backpointer for each category.
 
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 2. What Makes a Good Grammar ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
+{{% colour "red" %}}
 {{< katex display=true >}}
-FORMULA HERE
+V[A,i,j]=\max_{i<k<j,\,A\to BC}
+P(A\to BC)\,V[B,i,k] V[C,k,j]
 {{< /katex >}}
 {{% /colour %}}
 
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
+Here the span starts at boundary {{< katex >}}i{{< /katex >}} and ends just before boundary {{< katex >}}j{{< /katex >}}. The start symbol in the full-span cell identifies a complete parse. Follow the backpointers to rebuild the best tree. Replacing the maximum with a sum yields the inside probability across parses. The basic CKY loops over spans and split points, giving cubic time in sentence length for a fixed grammar.
 
-### Worked Example
+### Worked chart
 
-<!-- Add a small step-by-step example. -->
+Use the following rules. The final alternative keeps the `NP` probabilities normalised.
 
-### Why It Matters in NLP
+| Rule | Probability |
+|---|---:|
+| `S → NP VP` | 1.0 |
+| `NP → Det N` | 0.8 |
+| `NP → guides` | 0.2 |
+| `VP → wait` | 1.0 |
+| `Det → the` | 1.0 |
+| `N → guides` | 1.0 |
 
-<!-- Explain where this concept is used in real NLP systems. -->
+For **“the guides wait”**, place `Det`, `N` and `VP` in the one-word cells. The chart also stores `NP` with score 0.2 for *guides*. Combining *the* and *guides* yields `NP` with score 0.8. Combining that span with *wait* gives a full-span `S` with score 0.8.
 
-### Key Points to Remember
+## 3. Improving and evaluating a PCFG
 
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
+Basic PCFGs expand a category the same way wherever it occurs. **Parent annotation** can distinguish a subject NP under an S from an object NP under a VP. **Lexicalisation** attaches a head word to a phrase, so the model can learn that a verb such as *saw* often takes an instrument phrase like *with binoculars*.
 
-## 3. A Bottom-Up Chart Parser ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 4. Probabilistic Context-Free Grammars ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 5. Probabilistic CKY Parsing of PCFGs ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 6. Learning PCFG Rule Probabilities ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 7. Problems with PCFGs ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 8. Improving PCFGs by Splitting Non-Terminals ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 9. Lexicalised Context-Free Grammars ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## Practical Exploration
-
-Parse example sentences using a context-free grammar and inspect alternative parse trees.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
-
-## Comparison Table
-
-| Concept or Model | Main Idea | Strength | Limitation | Typical Use |
-|---|---|---|---|---|
-| <!-- Item 1 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-| <!-- Item 2 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-
-## Common Mistakes
-
-{{% hint warning %}}
-- <!-- Add a common conceptual mistake. -->
-- <!-- Add a common mathematical or algorithmic mistake. -->
-- <!-- Add a terminology or interpretation mistake. -->
-{{% /hint %}}
-
-## Practice Questions
-
-1. <!-- Definition or explanation question -->
-2. <!-- Comparison question -->
-3. <!-- Calculation, trace, or worked-example question -->
-4. <!-- Application or design question -->
-
-## Key Takeaways
-
-{{% hint success %}}
-- <!-- Most important takeaway -->
-- <!-- Second takeaway -->
-- <!-- Practical interpretation -->
-{{% /hint %}}
-
-## Understanding Checklist
-
-- [ ] I can explain **Grammars and Sentence Structure** without referring to notes.
-- [ ] I can explain **What Makes a Good Grammar** without referring to notes.
-- [ ] I can explain **A Bottom-Up Chart Parser** without referring to notes.
-- [ ] I can explain **Probabilistic Context-Free Grammars** without referring to notes.
-- [ ] I can explain **Probabilistic CKY Parsing of PCFGs** without referring to notes.
-- [ ] I can explain **Learning PCFG Rule Probabilities** without referring to notes.
-- [ ] I can explain **Problems with PCFGs** without referring to notes.
-- [ ] I can explain **Improving PCFGs by Splitting Non-Terminals** without referring to notes.
-- [ ] I can explain **Lexicalised Context-Free Grammars** without referring to notes.
+Compare predicted constituents with a reference tree using their start, end and category. Labelled precision measures how many predicted constituents match. Labelled recall measures how many reference constituents were recovered. F1 combines the two.
 
 ---
+
 {{< home-link "Home" >}} | {{< section-index >}}

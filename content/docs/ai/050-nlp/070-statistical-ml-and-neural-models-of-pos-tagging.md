@@ -9,20 +9,6 @@ menu: main
 
 # Statistical, ML and Neural Models of POS Tagging
 
-'HMM Inference: Forward and Viterbi Algorithms' covers the portion:
-
-- Forward Algorithm
-- Viterbi Algorithm
-- HMM inference for POS tagging
-
-The complete Topic also includes:
-
-- Maximum Entropy Markov Models
-- Bidirectionality
-- Neural-network models for POS tagging
-
-# HMM Inference: Forward and Viterbi Algorithms
-
 Hidden Markov Models create two closely related inference problems:
 
 - **Likelihood:** How probable is an observed sequence under the model?
@@ -362,7 +348,7 @@ The trellis has:
 - one row for each possible POS tag
 - a Viterbi score and backpointer in each cell
 
-## 11. Scope Beyond HMMs
+## 11. Feature-Based and Neural Taggers
 
 HMM-based POS tagging has limitations:
 
@@ -370,7 +356,9 @@ HMM-based POS tagging has limitations:
 - limited context
 - difficulty incorporating varied features such as capitalisation, prefixes, suffixes, neighbouring words, word shape, digits and hyphens
 
-Models such as Maximum Entropy Markov Models and neural POS taggers are designed to incorporate richer evidence. These approaches form a later extension and are not developed here.
+A **Maximum Entropy Markov Model (MEMM)** uses a locally normalised log-linear classifier to predict the current tag from the previous tag and features of the observed sentence. For example, the next word in **“back the proposal”** supports a verb reading of *back*. Because the sentence is visible at tagging time, features can look in both directions. Viterbi can combine the local tag probabilities to find the best sequence. Local normalisation can cause **label bias** when states with few possible next tags retain too much probability.
+
+A **bidirectional neural tagger** builds a representation of each token from its left and right context. BiLSTMs and bidirectional Transformer encoders are two ways to do this. A classifier can score each tag from that representation. A conditional random field (CRF) output layer can also score adjacent tags jointly and decode a complete tag sequence.
 
 ## Common Mistakes
 

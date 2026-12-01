@@ -1,324 +1,49 @@
 ---
-title: "Semantic Web Ontology and Knowledge Graphs"
-draft: true
+title: "Semantic Web, Ontologies and Knowledge Graphs"
+draft: false
 tags: ["AI", "NLP", "Semantic Web", "Knowledge Graphs"]
 categories: ["AI", "Natural Language Processing"]
 weight: 1300
 menu: main
 ---
 
-# Semantic Web Ontology and Knowledge Graphs
+# Semantic Web, Ontologies and Knowledge Graphs
 
+A library may record books, authors and loans in several systems. Giving each entity a stable identifier and agreeing what relationships such as *wrote* and *loaned to* mean lets software join data across those systems.
 
-{{% hint info %}}
-This page is a structured learning template. Replace the comments with clear explanations, examples, formulas, diagrams, and practical insights while keeping the Hugo shortcodes intact.
-{{% /hint %}}
+## 1. From triples to an ontology ☆
 
-## Learning Objectives
+**RDF** represents facts as subject–predicate–object triples. The object can be a resource identifier or a literal, such as a title. **RDFS** adds vocabulary for classes, subclasses, and property domains and ranges. **OWL** can express richer axioms about classes and properties. **SPARQL** queries RDF graphs by matching triple patterns.
 
-- Explain the purpose of the Semantic Web and machine-readable meaning.
-- Define ontology concepts, classes, properties, and relationships.
-- Outline ontology engineering and ontology learning processes.
-- Describe how information can be represented as a knowledge graph.
+An **ontology** describes the concepts, relationships and rules of a domain. A **knowledge graph** records concrete entities and their relationships. A graph can use the ontology to support inference.
 
-## Chapter Map
+```turtle
+@prefix ex: <https://example.org/library/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-| Section | Topic | Status |
-|---|---|---|
-| 1 | Introduction to the Semantic Web | ☐ |
-| 2 | Ontology and Ontologies | ☐ |
-| 3 | Ontology Engineering | ☐ |
-| 4 | Ontology Learning | ☐ |
-| 5 | Generation of a Knowledge Graph | ☐ |
-
-## Big Picture
-
-<!-- Explain how the chapter connects to earlier topics and what problem it solves. -->
-
-```mermaid
-flowchart TD
-    A[Text or Structured Data] --> B[Entity and Relation Extraction]
-    B --> C[Ontology Mapping]
-    C --> D[Knowledge Graph Construction]
-    D --> E[Querying and Reasoning]
-
-    style A fill:#E1F5FE
-    style B fill:#C8E6C9
-    style C fill:#FFF9C4
-    style D fill:#EDE7F6
-    style E fill:#E1F5FE
+ex:Novel rdfs:subClassOf ex:Book .
+ex:RiverStories a ex:Novel ;
+    ex:writtenBy ex:Aisha ;
+    rdfs:label "River Stories" .
 ```
 
-## 1. Introduction to the Semantic Web ☆
+Under RDFS inference, `ex:RiverStories` is also an `ex:Book`. A query can find items written by Aisha using the pattern `?item ex:writtenBy ex:Aisha`. Queries that rely on inferred types need an entailment-aware store, precomputed inferred triples or an explicit traversal of subclass links. Under the open-world assumption, a missing fact may simply be unknown.
 
-### Definition
+## 2. Designing and learning an ontology
 
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
+Start with questions the data should answer, such as **“Which titles were written by Aisha?”** Define classes and relationships around those questions. Reuse an existing vocabulary where it fits, check ambiguous terms with domain experts, and test real records and queries.
 
-### Intuition
+Ontology learning proposes terms and relationships from data. A pattern such as **“novels and other books”** can suggest that *Novel* is a subclass of *Book*. A reviewer checks whether the proposed relationship holds for the domain and reconciles it with existing definitions.
 
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
+## 3. Building and maintaining a knowledge graph
 
-### Key Concepts
+1. Extract entities and relationships from text or map fields from structured sources.
+2. Resolve identities so that two authors with the same name stay distinct and variant names for the same author can be merged.
+3. Map each relationship to the agreed vocabulary. Attach source provenance, particularly when records can disagree or go out of date.
+4. Validate the graph with sample queries and consistency checks. Review uncertain matches and retain a way to correct them.
 
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 2. Ontology and Ontologies ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 3. Ontology Engineering ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 4. Ontology Learning ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## 5. Generation of a Knowledge Graph ☆
-
-### Definition
-
-{{% colour "green" %}}
-<!-- Add a precise, one- or two-sentence definition here. -->
-{{% /colour %}}
-
-### Intuition
-
-<!-- Explain the idea in beginner-friendly language and connect it to a familiar example. -->
-
-### Key Concepts
-
-- <!-- Key term or component -->
-- <!-- Key term or component -->
-- <!-- Key relationship or assumption -->
-
-### Formula or Model
-
-<!-- Add mathematics only when it supports understanding. Use this exact structure:
-
-{{% colour "green" %}}
-{{< katex display=true >}}
-FORMULA HERE
-{{< /katex >}}
-{{% /colour %}}
-
-For inline mathematics use: {{< katex >}} x {{< /katex >}}
--->
-
-### Worked Example
-
-<!-- Add a small step-by-step example. -->
-
-### Why It Matters in NLP
-
-<!-- Explain where this concept is used in real NLP systems. -->
-
-### Key Points to Remember
-
-- <!-- Definition or distinction to remember -->
-- <!-- Important explanation, derivation, or comparison -->
-- <!-- Common mistake to avoid -->
-
-## Practical Exploration
-
-Create a small domain ontology and knowledge graph using Neo4j or another suitable tool.
-
-```python
-# Add a minimal, well-commented Python example here.
-```
-
-## Comparison Table
-
-| Concept or Model | Main Idea | Strength | Limitation | Typical Use |
-|---|---|---|---|---|
-| <!-- Item 1 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-| <!-- Item 2 --> | <!-- Idea --> | <!-- Strength --> | <!-- Limitation --> | <!-- Use --> |
-
-## Common Mistakes
-
-{{% hint warning %}}
-- <!-- Add a common conceptual mistake. -->
-- <!-- Add a common mathematical or algorithmic mistake. -->
-- <!-- Add a terminology or interpretation mistake. -->
-{{% /hint %}}
-
-## Practice Questions
-
-1. <!-- Definition or explanation question -->
-2. <!-- Comparison question -->
-3. <!-- Calculation, trace, or worked-example question -->
-4. <!-- Application or design question -->
-
-## Key Takeaways
-
-{{% hint success %}}
-- <!-- Most important takeaway -->
-- <!-- Second takeaway -->
-- <!-- Practical interpretation -->
-{{% /hint %}}
-
-## Understanding Checklist
-
-- [ ] I can explain **Introduction to the Semantic Web** without referring to notes.
-- [ ] I can explain **Ontology and Ontologies** without referring to notes.
-- [ ] I can explain **Ontology Engineering** without referring to notes.
-- [ ] I can explain **Ontology Learning** without referring to notes.
-- [ ] I can explain **Generation of a Knowledge Graph** without referring to notes.
+A knowledge graph is useful when the relationship itself matters. A vector search can find passages about a book, while the graph can follow the explicit path from the book to its author and then to other titles.
 
 ---
+
 {{< home-link "Home" >}} | {{< section-index >}}

@@ -292,10 +292,14 @@ PP(W)=\left(\prod_{i=1}^{N}P(w_i\mid w_{i-1})\right)^{-\frac{1}{N}}
 {{% /colour %}}
 
 {{% hint success %}}
-**Lower perplexity means better next-word prediction**, provided the models use the same vocabulary and are evaluated on the same test data.
+**Lower perplexity means better next-word prediction**, provided the models use comparable tokenisation, vocabulary and scoring conventions on the same test data.
 {{% /hint %}}
 
 Perplexity can also be understood as an average branching factor. A perplexity of 10 suggests that the model behaves as though it is choosing among roughly 10 plausible next words at each step.
+
+### Worked example
+
+If a bigram model assigns probabilities 0.5 to the first scored token and 0.125 to the second, the joint probability is 0.0625. Its perplexity across those two tokens is 4. If you include an end-of-sentence token in the probability product, include it in the token count too.
 
 ## N-gram Trade-offs
 

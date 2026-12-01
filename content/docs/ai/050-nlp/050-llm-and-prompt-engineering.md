@@ -154,6 +154,12 @@ The examples help establish the intended mapping and output style. The model ada
 | Zero-shot | Yes | None | No |
 | Few-shot | Yes | A small number | No |
 
+### Multi-step and generated-knowledge prompts
+
+A multi-step prompt can ask the model to split a task into intermediate checks. For example, when comparing two short policy excerpts, ask for each rule and its exceptions before requesting a comparison. This is the idea behind chain-of-thought prompting. For decisions that need to be checked, request verifiable intermediate outputs such as quoted evidence or calculations.
+
+In **generated-knowledge prompting**, the model first proposes background information and then receives that information as context for answering. For a troubleshooting question it might first list plausible causes. Treat those suggestions as hypotheses until checked against evidence. A RAG system can supply passages from an external source to ground the same task.
+
 ## 7. Pretraining and Transfer Learning
 
 Training a separate deep model from scratch for every NLP task is difficult because it requires large amounts of data and computation. Labelled data for a target domain may also be limited.
